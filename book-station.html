@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Station — A Reading Room for the Deliberate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#1C1A17;
+    --espresso-2:#262320;
+    --paper:#F0E9DC;
+    --paper-dim:#cfc6b3;
+    --brass:#B08D57;
+    --brass-bright:#cda86d;
+    --oxblood:#6B3F33;
+    --sage:#8A9A87;
+    --shadow: 0 20px 40px -10px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--espresso);
+    color:var(--paper);
+    font-family:'Source Sans 3', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* texture: faint paper grain via layered gradients, no image assets */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(176,141,87,0.05), transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(107,63,51,0.07), transparent 45%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  a{color:inherit;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* ---------- header / awning ---------- */
+  header{
+    position:relative;
+    border-bottom:1px solid rgba(176,141,87,0.35);
+    padding:28px 0 24px;
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .brand .mark{
+    font-family:'Cormorant Garamond', serif;
+    font-size:30px; font-weight:600; letter-spacing:0.5px;
+  }
+  .brand .mark em{
+    font-style:italic; color:var(--brass-bright); font-weight:500;
+  }
+  .brand .tagline{
+    font-family:'Cormorant', serif;
+    font-size:12px; letter-spacing:3px; text-transform:uppercase;
+    color:var(--paper-dim);
+  }
+  .nav-links{
+    display:flex; gap:28px;
+    font-family:'Cormorant', serif;
+    font-size:14px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--paper-dim);
+  }
+  .nav-links a{text-decoration:none; transition:color .2s ease; position:relative;}
+  .nav-links a:hover{color:var(--brass-bright);}
+  .nav-links a:focus-visible, .brand:focus-visible{outline:2px solid var(--brass-bright); outline-offset:4px;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:84px 0 70px;
+    position:relative;
+    z-index:1;
+    border-bottom:1px solid rgba(176,141,87,0.2);
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-family:'Cormorant', serif;
+    font-size:13px; letter-spacing:4px; text-transform:uppercase;
+    color:var(--brass-bright);
+    margin:0 0 18px;
+  }
+  .hero h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:clamp(40px, 5vw, 64px);
+    line-height:1.05;
+    margin:0 0 22px;
+    letter-spacing:0.2px;
+  }
+  .hero h1 .ital{font-style:italic; color:var(--brass-bright); font-weight:500;}
+  .hero p.lede{
+    font-size:17px; line-height:1.7; color:var(--paper-dim);
+    max-width:480px; margin:0 0 32px;
+  }
+  .hero-cta{
+    display:inline-flex; align-items:center; gap:12px;
+    font-family:'Cormorant', serif; letter-spacing:2px; text-transform:uppercase;
+    font-size:14px; font-weight:600;
+    color:var(--espresso);
+    background:var(--brass-bright);
+    border:none;
+    padding:15px 28px;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease;
+    text-decoration:none;
+  }
+  .hero-cta:hover{transform:translateY(-2px); box-shadow:0 10px 24px -6px rgba(176,141,87,0.5);}
+  .hero-cta:focus-visible{outline:2px solid var(--paper); outline-offset:3px;}
+
+  /* hero visual: stacked "spines" */
+  .spine-stack{
+    display:flex; align-items:flex-end; justify-content:center;
+    height:280px; gap:6px;
+    perspective:800px;
+  }
+  .spine{
+    width:42px; height:100%;
+    border-radius:3px 6px 6px 3px;
+    box-shadow: inset -4px 0 8px rgba(0,0,0,0.35), 4px 6px 14px rgba(0,0,0,0.4);
+    position:relative;
+    transform:rotateY(0deg);
+    transition:transform .4s ease;
+  }
+  .spine:hover{transform:translateY(-10px);}
+  .spine span{
+    position:absolute; top:18px; left:50%; transform:translateX(-50%) rotate(0deg);
+    font-family:'Cormorant', serif; font-size:10px; letter-spacing:2px;
+    color:rgba(240,233,220,0.55); text-transform:uppercase;
+    writing-mode:vertical-rl;
+  }
+
+  /* ---------- shelf section ---------- */
+  .shelf-section{padding:90px 0 60px; position:relative; z-index:1;}
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:46px;
+    border-bottom:1px solid rgba(176,141,87,0.25);
+    padding-bottom:20px;
+  }
+  .section-head h2{
+    font-family:'Cormorant Garamond', serif;
+    font-size:34px; font-weight:600; margin:0;
+  }
+  .section-head .count{
+    font-family:'Cormorant', serif; letter-spacing:2px; text-transform:uppercase;
+    font-size:13px; color:var(--paper-dim);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:28px 24px;
+  }
+
+  .book-card{
+    cursor:pointer;
+    border:none;
+    background:none;
+    padding:0;
+    text-align:left;
+    font-family:inherit;
+    color:inherit;
+    display:flex;
+    flex-direction:column;
+    transition:transform .25s ease;
+  }
+  .book-card:hover{transform:translateY(-6px);}
+  .book-card:focus-visible{outline:2px solid var(--brass-bright); outline-offset:5px;}
+
+  .cover{
+    height:230px;
+    border-radius:2px 6px 6px 2px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:18px 16px;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.04);
+    overflow:hidden;
+  }
+  .cover::before{
+    /* cloth spine highlight on the left edge */
+    content:"";
+    position:absolute; top:0; left:0; bottom:0; width:9px;
+    background:linear-gradient(to right, rgba(0,0,0,0.35), transparent);
+  }
+  .cover .genre-tag{
+    font-family:'Cormorant', serif; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:rgba(240,233,220,0.7);
+    align-self:flex-start;
+    border:1px solid rgba(240,233,220,0.35);
+    padding:3px 9px;
+    border-radius:2px;
+  }
+  .cover .cover-title{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:21px;
+    line-height:1.18;
+    color:var(--paper);
+    text-shadow:0 2px 6px rgba(0,0,0,0.3);
+  }
+  .cover .cover-author{
+    font-family:'Cormorant', serif;
+    font-size:13px; letter-spacing:0.5px;
+    color:rgba(240,233,220,0.75);
+    font-style:italic;
+  }
+
+  .card-meta{
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding-top:14px;
+  }
+  .card-meta .price{
+    font-family:'Cormorant', serif; font-weight:600; font-size:18px; color:var(--brass-bright);
+  }
+  .card-meta .hint{
+    font-size:12px; color:var(--paper-dim); letter-spacing:0.4px;
+  }
+
+  /* ---------- detail panel (modal) ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(10,9,8,0.78);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:50;
+    padding:28px;
+  }
+  .overlay.open{display:flex;}
+
+  .detail{
+    background:var(--espresso-2);
+    width:min(920px, 100%);
+    max-height:88vh;
+    overflow-y:auto;
+    border:1px solid rgba(176,141,87,0.35);
+    box-shadow:0 30px 70px -10px rgba(0,0,0,0.7);
+    position:relative;
+    display:grid;
+    grid-template-columns:280px 1fr;
+  }
+
+  .detail-close{
+    position:absolute; top:16px; right:18px;
+    background:none; border:none; color:var(--paper-dim);
+    font-size:26px; line-height:1; cursor:pointer;
+    width:36px; height:36px; border-radius:50%;
+    transition:color .2s ease, background .2s ease;
+    z-index:2;
+  }
+  .detail-close:hover{color:var(--paper); background:rgba(176,141,87,0.15);}
+  .detail-close:focus-visible{outline:2px solid var(--brass-bright);}
+
+  .detail-cover-panel{
+    padding:42px 28px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    gap:18px;
+    border-right:1px solid rgba(176,141,87,0.2);
+    background:linear-gradient(180deg, rgba(176,141,87,0.06), transparent 40%);
+  }
+  .detail-cover{
+    width:160px; height:230px;
+    border-radius:2px 6px 6px 2px;
+    box-shadow:var(--shadow);
+    position:relative;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:16px 14px;
+  }
+  .detail-cover .cover-title{font-family:'Cormorant Garamond', serif; font-weight:600; font-size:18px; line-height:1.2; text-shadow:0 2px 6px rgba(0,0,0,0.3);}
+  .detail-cover .cover-author{font-family:'Cormorant', serif; font-size:12px; font-style:italic; color:rgba(240,233,220,0.8);}
+
+  .detail-price-block{text-align:center;}
+  .detail-price-block .price{font-family:'Cormorant Garamond', serif; font-size:30px; color:var(--brass-bright); font-weight:600;}
+  .detail-price-block .pages{font-size:12px; color:var(--paper-dim); margin-top:2px;}
+
+  .buy-btn{
+    width:100%;
+    font-family:'Cormorant', serif; letter-spacing:2px; text-transform:uppercase; font-weight:600; font-size:13px;
+    background:var(--brass-bright); color:var(--espresso);
+    border:none; padding:13px; cursor:pointer;
+    transition:transform .2s ease;
+  }
+  .buy-btn:hover{transform:translateY(-2px);}
+  .buy-btn:focus-visible{outline:2px solid var(--paper); outline-offset:3px;}
+
+  .detail-body{padding:42px 40px 42px 36px;}
+  .detail-body .genre-tag{
+    font-family:'Cormorant', serif; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--sage);
+    border:1px solid var(--sage);
+    padding:3px 9px; border-radius:2px;
+    display:inline-block;
+    margin-bottom:14px;
+  }
+  .detail-body h3{
+    font-family:'Cormorant Garamond', serif; font-size:30px; font-weight:600; margin:0 0 6px;
+  }
+  .detail-body .by-line{
+    font-family:'Cormorant', serif; font-style:italic; color:var(--paper-dim); margin:0 0 22px; font-size:15px;
+  }
+  .detail-body .desc{
+    font-size:15px; line-height:1.75; color:var(--paper-dim); margin:0 0 28px;
+    max-width:520px;
+  }
+
+  /* the "library ticket" — signature element */
+  .ticket{
+    border:1px solid rgba(176,141,87,0.4);
+    padding:24px 26px;
+    position:relative;
+    background:rgba(176,141,87,0.045);
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute; width:14px; height:14px; border-radius:50%;
+    background:var(--espresso-2);
+    box-shadow:inset 0 0 0 1px rgba(176,141,87,0.4);
+    top:50%; transform:translateY(-50%);
+  }
+  .ticket::before{left:-7px;}
+  .ticket::after{right:-7px;}
+  .ticket-head{
+    display:flex; align-items:center; justify-content:space-between;
+    font-family:'Cormorant', serif; letter-spacing:2px; text-transform:uppercase; font-size:12px;
+    color:var(--brass-bright);
+    border-bottom:1px dashed rgba(176,141,87,0.4);
+    padding-bottom:12px; margin-bottom:16px;
+  }
+  .benefit-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:13px;}
+  .benefit-list li{
+    display:flex; gap:12px; align-items:flex-start;
+    font-size:14.5px; line-height:1.55; color:var(--paper);
+  }
+  .benefit-list li .seal{
+    flex:none; width:20px; height:20px; border-radius:50%;
+    background:var(--oxblood);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif; font-size:11px; color:var(--brass-bright); font-weight:600;
+    margin-top:2px;
+    box-shadow:inset 0 0 0 1px rgba(176,141,87,0.5);
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid rgba(176,141,87,0.25);
+    padding:36px 0 50px;
+    text-align:center;
+    color:var(--paper-dim);
+    font-size:13px;
+    position:relative; z-index:1;
+  }
+  footer .mark{font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--brass-bright); font-size:15px;}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .grid{grid-template-columns:repeat(3, 1fr);}
+    .hero-grid{grid-template-columns:1fr; gap:40px;}
+    .spine-stack{height:220px;}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 20px;}
+    .grid{grid-template-columns:repeat(2, 1fr);}
+    .nav-links{display:none;}
+    .detail{grid-template-columns:1fr;}
+    .detail-cover-panel{border-right:none; border-bottom:1px solid rgba(176,141,87,0.2);}
+    .detail-body{padding:32px 24px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="brand" aria-label="Book Station home">
+      <span class="mark">Book <em>Station</em></span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#shelf">The Shelf</a>
+      <a href="#about">Why We Curate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">A reading room, not a catalog</p>
+      <h1>Every book here is chosen for what it will <span class="ital">do for you.</span></h1>
+      <p class="lede">No bestseller lists, no algorithmic guessing. Twelve books, each held to one question: what changes in the reader who finishes it? Open one to see exactly what you're buying.</p>
+      <a href="#shelf" class="hero-cta">Browse the Shelf</a>
+    </div>
+    <div class="spine-stack" aria-hidden="true">
+      <div class="spine" style="background:#6B3F33; height:92%;"><span>REASON</span></div>
+      <div class="spine" style="background:#3d4a3a; height:100%;"><span>FOCUS</span></div>
+      <div class="spine" style="background:#8c6a3f; height:85%;"><span>COURAGE</span></div>
+      <div class="spine" style="background:#4a3b35; height:96%;"><span>STOICS</span></div>
+      <div class="spine" style="background:#5e503d; height:80%;"><span>HABIT</span></div>
+      <div class="spine" style="background:#2f2a26; height:90%;"><span>MEMOIR</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="shelf-section" id="shelf">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The Shelf</h2>
+        <span class="count">12 volumes, currently in print</span>
+      </div>
+      <div class="grid" id="bookGrid"></div>
+    </div>
+  </section>
+
+  <section class="shelf-section" id="about" style="padding-top:0;">
+    <div class="wrap" style="max-width:680px;">
+      <div class="section-head" style="border-bottom:none;">
+        <h2 style="font-size:26px;">Why We Curate This Way</h2>
+      </div>
+      <p style="color:var(--paper-dim); line-height:1.8; font-size:15px;">
+        Most shops sort books by genre or popularity. We sort by outcome. Before a title earns a place on this shelf, we write down the specific, concrete benefits a careful reader walks away with — then we publish that list next to the price, the same way you'd read the spec sheet before buying a tool. If we can't name what it does for you, it doesn't go on the shelf.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="mark">Book Station</span> — for readers who buy on purpose.
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail">
+    <button class="detail-close" id="closeDetail" aria-label="Close">&times;</button>
+    <div class="detail-cover-panel">
+      <div class="detail-cover" id="detailCover">
+        <div class="cover-title" id="detailCoverTitle"></div>
+        <div class="cover-author" id="detailCoverAuthor"></div>
+      </div>
+      <div class="detail-price-block">
+        <div class="price" id="detailPrice"></div>
+        <div class="pages" id="detailPages"></div>
+      </div>
+      <button class="buy-btn" id="buyBtn">Add to Shelf</button>
+    </div>
+    <div class="detail-body">
+      <span class="genre-tag" id="detailGenre"></span>
+      <h3 id="detailTitle"></h3>
+      <p class="by-line" id="detailByline"></p>
+      <p class="desc" id="detailDesc"></p>
+
+      <div class="ticket">
+        <div class="ticket-head">
+          <span>Reader's Ticket</span>
+          <span id="detailBenefitCount"></span>
+        </div>
+        <ul class="benefit-list" id="detailBenefits"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const books = [
+  {
+    title:"Meditations",
+    author:"Marcus Aurelius",
+    genre:"Stoic Philosophy",
+    price:"$14",
+    pages:"256 pages",
+    spine:"#6B3F33",
+    desc:"Private notebooks of a Roman emperor, written to steady his own mind under the daily weight of command. Not a system to study — a discipline to practice.",
+    benefits:[
+      "Builds a daily habit of separating what you control from what you don't",
+      "Gives you short, memorable lines to return to under stress",
+      "Reduces reactivity to criticism and other people's opinions",
+      "Reframes obstacles as material to work with, not interruptions"
+    ]
+  },
+  {
+    title:"Deep Work",
+    author:"Cal Newport",
+    genre:"Focus & Productivity",
+    price:"$18",
+    pages:"304 pages",
+    spine:"#3d4a3a",
+    desc:"A case for the increasingly rare ability to focus without distraction on cognitively demanding tasks — and a concrete system for rebuilding that ability.",
+    benefits:[
+      "Gives you a scheduling method to protect blocks of undistracted time",
+      "Explains why constant shallow work quietly erodes your best skill",
+      "Provides scripts for saying no to low-value meetings and requests",
+      "Improves output quality on your hardest, highest-leverage tasks"
+    ]
+  },
+  {
+    title:"The Brothers Karamazov",
+    author:"Fyodor Dostoevsky",
+    genre:"Classic Fiction",
+    price:"$16",
+    pages:"824 pages",
+    spine:"#8c6a3f",
+    desc:"Three brothers, one murdered father, and a relentless argument about faith, doubt, and whether goodness is possible without God. Dense, but it repays the climb.",
+    benefits:[
+      "Sharpens your ability to sit with moral ambiguity instead of rushing to judge",
+      "Models how to argue a position you disagree with, fairly and fully",
+      "Builds stamina for long, structurally complex narratives",
+      "Leaves you with character archetypes you'll recognize for the rest of your life"
+    ]
+  },
+  {
+    title:"Atomic Habits",
+    author:"James Clear",
+    genre:"Behavior Change",
+    price:"$17",
+    pages:"320 pages",
+    spine:"#4a3b35",
+    desc:"A practical mechanics manual for habit formation — cue, craving, response, reward — built from research rather than willpower slogans.",
+    benefits:[
+      "Gives you a four-step framework to diagnose why a habit isn't sticking",
+      "Teaches environment design so good choices require less self-control",
+      "Replaces vague goals with identity-based habits that actually hold",
+      "Includes a habit-stacking method you can apply the same day"
+    ]
+  },
+  {
+    title:"Man's Search for Meaning",
+    author:"Viktor Frankl",
+    genre:"Memoir & Psychology",
+    price:"$13",
+    pages:"184 pages",
+    spine:"#5e503d",
+    desc:"A psychiatrist's account of surviving Nazi concentration camps, and the theory of meaning he built from watching who endured and why.",
+    benefits:[
+      "Reframes suffering as something you can still choose a response to",
+      "Gives language for finding purpose during periods you can't control",
+      "Short enough to finish in one sitting, dense enough to reread yearly",
+      "Grounds abstract resilience advice in a lived, specific account"
+    ]
+  },
+  {
+    title:"Thinking, Fast and Slow",
+    author:"Daniel Kahneman",
+    genre:"Cognitive Science",
+    price:"$19",
+    pages:"512 pages",
+    spine:"#2f2a26",
+    desc:"A Nobel laureate's map of the two systems running your mind — the fast, intuitive one and the slow, effortful one — and where each one quietly fails you.",
+    benefits:[
+      "Names specific biases (anchoring, availability, loss aversion) so you can catch them in real time",
+      "Improves judgment under uncertainty in decisions involving money or risk",
+      "Gives you a vocabulary to explain your own reasoning to others",
+      "Useful directly in negotiation, hiring, and forecasting decisions"
+    ]
+  },
+  {
+    title:"The Odyssey",
+    author:"Homer",
+    genre:"Classic Epic",
+    price:"$15",
+    pages:"384 pages",
+    spine:"#7a5a35",
+    desc:"A king's ten-year voyage home after war, full of monsters, gods, and a wife outwitting suitors at the other end of the line. The template for every journey story since.",
+    benefits:[
+      "Gives you the source reference behind centuries of literature and film",
+      "Builds familiarity with epic structure: trial, temptation, return",
+      "Strong entry point into classical literature without prior context needed",
+      "Rewards rereading at different ages with different lessons each time"
+    ]
+  },
+  {
+    title:"Sapiens",
+    author:"Yuval Noah Harari",
+    genre:"Big History",
+    price:"$20",
+    pages:"464 pages",
+    spine:"#6e4f2a",
+    desc:"A 300,000-year sprint through human history, arguing that shared fictions — money, nations, religions — are what let strangers cooperate at scale.",
+    benefits:[
+      "Gives you a single mental timeline to hang other history reading on",
+      "Reframes institutions you take for granted as recent, fragile inventions",
+      "Strong dinner-table material — dense ideas delivered in plain language",
+      "Connects biology, economics, and history into one coherent narrative"
+    ]
+  },
+  {
+    title:"Letters from a Stoic",
+    author:"Seneca",
+    genre:"Stoic Philosophy",
+    price:"$14",
+    pages:"256 pages",
+    spine:"#5a3f2e",
+    desc:"Personal letters of advice from a Roman statesman to a friend, covering wealth, death, anxiety, and how to use time you can't get back.",
+    benefits:[
+      "Direct, practical advice on time management written 2,000 years ago and still accurate",
+      "Short letter format makes it easy to read in five-minute increments",
+      "Confronts fear of death directly, which tends to lower everyday anxiety",
+      "Pairs naturally with Meditations for a fuller view of Stoic practice"
+    ]
+  },
+  {
+    title:"The Gene",
+    author:"Siddhartha Mukherjee",
+    genre:"Science",
+    price:"$19",
+    pages:"608 pages",
+    spine:"#3a4a4a",
+    desc:"A history of genetics told through the families who carried the questions — including the author's own — from Mendel's peas to CRISPR.",
+    benefits:[
+      "Builds working literacy in genetics terms you'll see in news headlines",
+      "Explains CRISPR and gene therapy clearly enough to follow current debates",
+      "Connects scientific history to the human cost of eugenics-era mistakes",
+      "Written narratively, so it reads closer to a story than a textbook"
+    ]
+  },
+  {
+    title:"Crime and Punishment",
+    author:"Fyodor Dostoevsky",
+    genre:"Classic Fiction",
+    price:"$15",
+    pages:"576 pages",
+    spine:"#4f3a2a",
+    desc:"A poor former student commits a murder he's intellectually justified to himself, then spends the rest of the book unable to escape what he actually feels.",
+    benefits:[
+      "Tracks guilt with a psychological precision few novels attempt",
+      "Useful as a case study in how people rationalize harmful decisions",
+      "Builds tolerance for slow-burn tension over fast plot",
+      "A direct, readable entry point into Russian literature"
+    ]
+  },
+  {
+    title:"Four Thousand Weeks",
+    author:"Oliver Burkeman",
+    genre:"Time & Mortality",
+    price:"$18",
+    pages:"288 pages",
+    spine:"#3f352c",
+    desc:"A reckoning with the fact that the average life is about four thousand weeks long, and most productivity advice quietly avoids that math entirely.",
+    benefits:[
+      "Replaces productivity guilt with a finite, concrete frame for choosing priorities",
+      "Helps you drop the goal of 'getting on top of everything' deliberately",
+      "Gives language for explaining trade-offs you've already been making",
+      "Pairs well with Deep Work but pushes back on its more extreme advice"
+    ]
+  }
+];
+
+const grid = document.getElementById('bookGrid');
+
+books.forEach((b, i)=>{
+  const card = document.createElement('button');
+  card.className = 'book-card';
+  card.setAttribute('aria-haspopup','dialog');
+  card.innerHTML = `
+    <div class="cover" style="background:linear-gradient(160deg, ${b.spine}, ${shade(b.spine,-18)})">
+      <span class="genre-tag">${b.genre}</span>
+      <div>
+        <div class="cover-title">${b.title}</div>
+        <div class="cover-author">${b.author}</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <span class="price">${b.price}</span>
+      <span class="hint">View benefits →</span>
+    </div>
+  `;
+  card.addEventListener('click', ()=>openDetail(i));
+  grid.appendChild(card);
+});
+
+function shade(hex, percent){
+  const num = parseInt(hex.replace('#',''),16);
+  let r = (num>>16) + Math.round(2.55*percent);
+  let g = ((num>>8)&0x00FF) + Math.round(2.55*percent);
+  let bl = (num&0x0000FF) + Math.round(2.55*percent);
+  r = Math.max(0,Math.min(255,r)); g = Math.max(0,Math.min(255,g)); bl = Math.max(0,Math.min(255,bl));
+  return `rgb(${r},${g},${bl})`;
+}
+
+const overlay = document.getElementById('overlay');
+let lastFocused = null;
+
+function openDetail(i){
+  const b = books[i];
+  document.getElementById('detailCover').style.background = `linear-gradient(160deg, ${b.spine}, ${shade(b.spine,-18)})`;
+  document.getElementById('detailCoverTitle').textContent = b.title;
+  document.getElementById('detailCoverAuthor').textContent = b.author;
+  document.getElementById('detailPrice').textContent = b.price;
+  document.getElementById('detailPages').textContent = b.pages;
+  document.getElementById('detailGenre').textContent = b.genre;
+  document.getElementById('detailTitle').textContent = b.title;
+  document.getElementById('detailByline').textContent = `by ${b.author}`;
+  document.getElementById('detailDesc').textContent = b.desc;
+  document.getElementById('detailBenefitCount').textContent = `${b.benefits.length} benefits`;
+
+  const list = document.getElementById('detailBenefits');
+  list.innerHTML = '';
+  b.benefits.forEach((benefit, idx)=>{
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="seal">${idx+1}</span><span>${benefit}</span>`;
+    list.appendChild(li);
+  });
+
+  lastFocused = document.activeElement;
+  overlay.classList.add('open');
+  document.getElementById('closeDetail').focus();
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail(){
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  if(lastFocused) lastFocused.focus();
+}
+
+document.getElementById('closeDetail').addEventListener('click', closeDetail);
+overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeDetail(); });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && overlay.classList.contains('open')) closeDetail(); });
+document.getElementById('buyBtn').addEventListener('click', ()=>{
+  const btn = document.getElementById('buyBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Added ✓';
+  setTimeout(()=>{ btn.textContent = original; }, 1400);
+});
+</script>
+
+</body>
+</html>
